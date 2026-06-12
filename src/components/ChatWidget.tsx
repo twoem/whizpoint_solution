@@ -9,6 +9,7 @@ import {
   AlertCircle,
   Loader2,
   CreditCard,
+  Sparkles,
 } from 'lucide-react';
 import { CONFIG } from '../config/constants';
 import type { Service } from '../types';
@@ -17,9 +18,7 @@ import {
   createOTPCode,
   verifyOTP,
   createChatSession,
-  getChatMessages,
   addChatMessage,
-  getChatSession,
 } from '../lib/supabase';
 
 interface ChatMessage {
@@ -38,11 +37,6 @@ type ChatState =
   | 'chatting'
   | 'payment'
   | 'processing';
-
-const SYSTEM_PROMPT = `You are a friendly assistant for ${CONFIG.BUSINESS_NAME}, a Kenyan digital services company.
-Your role is to help clients with their service requests professionally.
-Always respond in English. If you detect Kiswahili, politely ask them to communicate in English.
-Keep responses concise and helpful.`;
 
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
@@ -70,19 +64,16 @@ export default function ChatWidget() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const addMessage = useCallback(
-    (sender: 'user' | 'assistant' | 'system', message: string) => {
-      const newMsg: ChatMessage = {
-        id: Date.now().toString(),
-        sender,
-        message,
-        created_at: new Date().toISOString(),
-      };
-      setMessages((prev) => [...prev, newMsg]);
-      return newMsg;
-    },
-    []
-  );
+  const addMessage = useCallback((sender: 'user' | 'assistant' | 'system', message: string) => {
+    const newMsg: ChatMessage = {
+      id: Date.now().toString(),
+      sender,
+      message,
+      created_at: new Date().toISOString(),
+    };
+    setMessages((prev) => [...prev, newMsg]);
+    return newMsg;
+  }, []);
 
   const handleSendOTP = async () => {
     if (!phoneNumber.trim() || phoneNumber.length < 10) {
@@ -105,7 +96,7 @@ export default function ChatWidget() {
       setState('otp_input');
       addMessage(
         'system',
-        `A verification code has been sent to your WhatsApp number ${phoneNumber}. Please enter the 4-digit code below.`
+        `Verification code sent to ${phoneNumber}. Enter the 4-digit code below.`
       );
     } catch (err) {
       setError('Failed to send OTP. Please try again.');
@@ -127,7 +118,7 @@ export default function ChatWidget() {
         setState('chatting');
         addMessage(
           'assistant',
-          `Welcome to ${CONFIG.BUSINESS_NAME}! ${service ? `I see you're interested in "${service.name}" (KES ${service.price.toLocaleString()}). ` : ''}How can I help you today?`
+          `Welcome to ${CONFIG.BUSINESS_NAME.split(' ')[0]}! ${service ? `I see you're interested in "${service.name}" (KES ${service.price.toLocaleString()}). ` : ''}How can I help you today?`
         );
         if (service && userId) {
           const session = await createChatSession(userId, service.id);
@@ -150,12 +141,11 @@ export default function ChatWidget() {
     setInputMessage('');
     addMessage('user', userMsg);
 
-    // Simulate AI response (in production, this would call OpenAI API)
     setTimeout(() => {
       if (userMsg.toLowerCase().includes('proceed') || userMsg.toLowerCase().includes('pay')) {
         addMessage(
           'assistant',
-          `Great! To proceed with your order for ${service?.name || 'service'}, please make a payment of KES ${service?.price.toLocaleString() || '0'} via M-Pesa. You will receive an STK push on your phone shortly.`
+          `Great! To proceed with your order for ${service?.name || 'service'}, please make a payment of KES ${service?.price.toLocaleString() || '0'} via M-Pesa. Click the payment button below.`
         );
         setState('payment');
       } else if (userMsg.toLowerCase().includes('requirement') || userMsg.toLowerCase().includes('need')) {
@@ -180,7 +170,7 @@ export default function ChatWidget() {
     setTimeout(() => {
       addMessage(
         'assistant',
-        `Payment received successfully! Your order has been confirmed. Order ID: WZP-${Date.now().toString(36).toUpperCase()}\n\nOur team will process your request and deliver within 24 hours. You will receive updates via WhatsApp.`
+        `Payment received successfully! Your order has been confirmed.\n\nOrder ID: WZP-${Date.now().toString(36).toUpperCase()}\n\nOur team will process your request and deliver within 24 hours. You'll receive updates via WhatsApp.`
       );
       setState('chatting');
     }, 3000);
@@ -200,56 +190,85 @@ export default function ChatWidget() {
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 w-14 h-14 rounded-full bg-primary-600 text-white shadow-lg shadow-primary-600/30 hover:bg-primary-700 transition-all duration-300 flex items-center justify-center z-50"
+        className="fixed bottom-6 right-6 z-50 group"
       >
-        <MessageCircle className="w-6 h-6" />
+        <div className="relative">
+          {/* Pulse effect */}
+          <div className="absolute inset-0 rounded-full bg-primary-500 animate-ping opacity-30" />
+          <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-2xl shadow-primary-500/40 hover:shadow-primary-500/60 transition-all duration-300 flex items-center justify-center group-hover:scale-105">
+            <MessageCircle className="w-7 h-7" />
+          </div>
+          {/* Badge */}
+          <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-accent-500 flex items-center justify-center">
+            <Sparkles className="w-3 h-3 text-white" />
+          </div>
+        </div>
       </button>
     );
   }
 
   return (
-    <div className="fixed bottom-6 right-6 w-96 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 flex flex-col max-h-[80vh]">
+    <div className="fixed bottom-6 right-6 w-96 max-w-[calc(100vw-2rem)] bg-white rounded-3xl shadow-2xl border border-slate-200 z-50 flex flex-col max-h-[85vh] overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-gradient-to-r from-primary-600 to-navy-700 rounded-t-2xl">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-            <MessageCircle className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h3 className="font-display font-semibold text-white">
-              {CONFIG.BUSINESS_NAME.split(' ')[0]} Assistant
-            </h3>
-            <p className="text-xs text-primary-200">
-              {state === 'phone_input'
-                ? 'Verify your number'
-                : state === 'otp_input'
-                ? 'Enter verification code'
-                : 'Online'}
-            </p>
-          </div>
+      <div className="relative bg-gradient-to-r from-primary-600 via-primary-500 to-accent-500 px-5 py-5 text-white">
+        {/* Animated background */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-white/10" />
+          <div className="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-black/5" />
         </div>
-        <button
-          onClick={() => setIsOpen(false)}
-          className="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition-colors"
-        >
-          <X className="w-5 h-5 text-white" />
-        </button>
+
+        <div className="relative flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+              <MessageCircle className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-lg">
+                {CONFIG.BUSINESS_NAME.split(' ')[0]} Assistant
+              </h3>
+              <div className="flex items-center gap-2 text-sm text-primary-100">
+                <div className="w-2 h-2 rounded-full bg-accent-400 animate-pulse" />
+                <span>
+                  {state === 'phone_input'
+                    ? 'Verify your number'
+                    : state === 'otp_input'
+                    ? 'Enter code'
+                    : 'Online now'}
+                </span>
+              </div>
+            </div>
+          </div>
+          <button
+            onClick={() => setIsOpen(false)}
+            className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+          >
+            <X className="w-5 h-5 text-white" />
+          </button>
+        </div>
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[200px]">
+      <div className="flex-1 overflow-y-auto p-5 space-y-4 min-h-[200px] bg-slate-50">
         {messages.length === 0 && state === 'phone_input' && (
           <div className="text-center py-8">
-            <div className="w-16 h-16 rounded-full bg-primary-100 flex items-center justify-center mx-auto mb-4">
-              <Shield className="w-8 h-8 text-primary-600" />
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center mx-auto mb-6">
+              <Shield className="w-10 h-10 text-primary-600" />
             </div>
-            <h4 className="font-display font-semibold text-navy-800 mb-2">
+            <h4 className="font-display font-bold text-navy-800 text-lg mb-2">
               Secure Verification
             </h4>
-            <p className="text-sm text-slate-600">
-              To protect your data, we require WhatsApp verification before starting your
-              session.
+            <p className="text-sm text-slate-600 leading-relaxed">
+              To protect your data, we require WhatsApp verification before starting your session.
             </p>
+
+            {/* Service Preview */}
+            {service && (
+              <div className="mt-6 p-4 rounded-xl bg-white border border-slate-200 text-left">
+                <p className="text-xs text-slate-500 mb-1">Selected Service</p>
+                <p className="font-semibold text-navy-800">{service.name}</p>
+                <p className="text-sm text-primary-600 font-medium">KES {service.price.toLocaleString()}</p>
+              </div>
+            )}
           </div>
         )}
 
@@ -259,13 +278,15 @@ export default function ChatWidget() {
             className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div
-              className={`max-w-[80%] px-4 py-3 rounded-2xl ${
+              className={`max-w-[85%] px-4 py-3 rounded-2xl ${
                 msg.sender === 'user'
-                  ? 'bg-primary-600 text-white rounded-br-md'
-                  : 'bg-slate-100 text-slate-800 rounded-bl-md'
+                  ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-br-md shadow-lg shadow-primary-500/20'
+                  : msg.sender === 'system'
+                  ? 'bg-amber-100 text-amber-800 rounded-bl-md border border-amber-200'
+                  : 'bg-white text-slate-800 rounded-bl-md shadow-sm border border-slate-200'
               }`}
             >
-              <p className="text-sm whitespace-pre-wrap">{msg.message}</p>
+              <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.message}</p>
             </div>
           </div>
         ))}
@@ -273,10 +294,10 @@ export default function ChatWidget() {
       </div>
 
       {/* Input Area */}
-      <div className="border-t border-slate-200 p-4 space-y-3">
+      <div className="border-t border-slate-200 p-5 bg-white space-y-4">
         {error && (
-          <div className="flex items-center gap-2 text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <div className="flex items-center gap-2 text-sm text-red-600 bg-red-50 px-4 py-3 rounded-xl border border-red-100">
+            <AlertCircle className="w-5 h-5 flex-shrink-0" />
             {error}
           </div>
         )}
@@ -291,14 +312,14 @@ export default function ChatWidget() {
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSendOTP()}
                 placeholder="WhatsApp Number e.g., +2547XXXXXXXX"
-                className="input pl-12"
+                className="w-full px-4 py-4 pl-12 rounded-xl bg-slate-100 border border-slate-200 text-navy-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
                 disabled={state === 'otp_sending'}
               />
             </div>
             <button
               onClick={handleSendOTP}
               disabled={state === 'otp_sending'}
-              className="btn-primary w-full"
+              className="btn-primary w-full py-4 rounded-xl"
             >
               {state === 'otp_sending' ? (
                 <>
@@ -317,22 +338,38 @@ export default function ChatWidget() {
 
         {state === 'otp_input' && (
           <>
+            <div className="text-center mb-2">
+              <p className="text-sm text-slate-600">Enter the 4-digit code sent to your WhatsApp</p>
+            </div>
             <div className="relative">
               <input
                 type="text"
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
                 onKeyDown={(e) => e.key === 'Enter' && handleVerifyOTP()}
-                placeholder="Enter 4-digit code"
-                className="input text-center text-2xl tracking-widest"
+                placeholder="• • • •"
+                className="w-full px-4 py-5 text-center text-3xl tracking-[1em] font-mono rounded-xl bg-slate-100 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
                 maxLength={4}
                 disabled={state === 'otp_verifying'}
               />
+              {/* Visual OTP boxes */}
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className="flex gap-3">
+                  {[0, 1, 2, 3].map((i) => (
+                    <div
+                      key={i}
+                      className={`w-10 h-12 rounded-lg border-2 ${
+                        otpCode[i] ? 'border-primary-400 bg-primary-50' : 'border-slate-300'
+                      } flex items-center justify-center opacity-0`}
+                    />
+                  ))}
+                </div>
+              </div>
             </div>
             <button
               onClick={handleVerifyOTP}
               disabled={state === 'otp_verifying' || otpCode.length !== 4}
-              className="btn-primary w-full"
+              className="btn-primary w-full py-4 rounded-xl"
             >
               {state === 'otp_verifying' ? (
                 <>
@@ -346,7 +383,7 @@ export default function ChatWidget() {
                 </>
               )}
             </button>
-            <button onClick={resetChat} className="btn-ghost w-full text-sm">
+            <button onClick={resetChat} className="text-sm text-slate-500 hover:text-primary-600 w-full text-center transition-colors">
               Use different number
             </button>
           </>
@@ -354,22 +391,28 @@ export default function ChatWidget() {
 
         {(state === 'chatting' || state === 'payment') && (
           <>
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               <input
                 type="text"
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                 placeholder="Type your message..."
-                className="input flex-1"
+                className="flex-1 px-4 py-4 rounded-xl bg-slate-100 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
               />
-              <button onClick={handleSendMessage} className="btn-primary px-4">
+              <button
+                onClick={handleSendMessage}
+                className="w-14 h-14 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 text-white flex items-center justify-center hover:from-primary-600 hover:to-primary-700 transition-all shadow-lg shadow-primary-500/20"
+              >
                 <Send className="w-5 h-5" />
               </button>
             </div>
 
             {state === 'payment' && (
-              <button onClick={handlePayment} className="btn-primary w-full bg-accent-600 hover:bg-accent-700">
+              <button
+                onClick={handlePayment}
+                className="btn-primary w-full py-4 rounded-xl bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-600 hover:to-accent-700 shadow-lg shadow-accent-500/20"
+              >
                 <CreditCard className="w-5 h-5 mr-2" />
                 Pay KES {service?.price.toLocaleString()} via M-Pesa
               </button>
@@ -378,9 +421,9 @@ export default function ChatWidget() {
         )}
 
         {state === 'processing' && (
-          <div className="flex items-center justify-center gap-3 py-4">
-            <Loader2 className="w-5 h-5 animate-spin text-primary-600" />
-            <span className="text-sm text-slate-600">Processing payment...</span>
+          <div className="flex items-center justify-center gap-3 py-6">
+            <Loader2 className="w-6 h-6 animate-spin text-primary-600" />
+            <span className="text-slate-600">Processing payment...</span>
           </div>
         )}
       </div>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" fill="none">
+  <defs>
+    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0ea5e9;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0c4a6e;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#0c4a6e;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0ea5e9;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Logo Icon -->
+  <rect x="0" y="8" width="44" height="44" rx="12" fill="url(#logoGrad)"/>
+  <path d="M12 20L22 36L32 20" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="22" cy="28" r="3" fill="white"/>
+
+  <!-- Logo Text -->
+  <text x="54" y="32" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="700" font-size="22" fill="url(#textGrad)">WHIZPOINT</text>
+  <text x="54" y="48" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="500" font-size="12" fill="#64748b" letter-spacing="2">SOLUTIONS</text>
+</svg>
