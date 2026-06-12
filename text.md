@@ -5,7 +5,7 @@ This document lists all missing or placeholder assets that need to be compiled a
 ## Brand Assets
 
 ### Logo & Favicon
-- **Location:** `/public/favicon.svg`, `/public/logo.svg`
+- **Location:** `/public/favicon.ico`, `/public/logo.png`
 - **Description:** Company logo featuring the "W" emblem
 - **Dimensions:** 32x32 (favicon), 200x60 (logo)
 - **Notes:** Currently using placeholder text-based logo
@@ -15,72 +15,72 @@ This document lists all missing or placeholder assets that need to be compiled a
 The following official Kenyan government portal logos/icons are recommended for visual trust:
 
 ### KRA (Kenya Revenue Authority)
-- **Location:** `/public/icons/kra.svg`
+- **Location:** `/public/icons/kra.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://www.kra.go.ke/
 
 ### eCitizen Portal
-- **Location:** `/public/icons/ecitizen.svg`
+- **Location:** `/public/icons/ecitizen.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://ecitizen.go.ke/
 
 ### NTSA (National Transport and Safety Authority)
-- **Location:** `/public/icons/ntsa.svg`
+- **Location:** `/public/icons/ntsa.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://ntsa.go.ke/
 
 ### Ardhisasa (Land Portal)
-- **Location:** `/public/icons/ardhisasa.svg`
+- **Location:** `/public/icons/ardhisasa.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://ardhisasa.land.go.ke/
 
 ### BRS (Business Registration Service)
-- **Location:** `/public/icons/brs.svg`
+- **Location:** `/public/icons/brs.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://brs.go.ke/
 
 ### HELB (Higher Education Loans Board)
-- **Location:** `/public/icons/helb.svg`
+- **Location:** `/public/icons/helb.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://helb.co.ke/
 
 ### KUCCPS (Kenya Universities and Colleges Central Placement Service)
-- **Location:** `/public/icons/kuccps.svg`
+- **Location:** `/public/icons/kuccps.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://kuccps.ac.ke/
 
 ### KNEC (Kenya National Examinations Council)
-- **Location:** `/public/icons/knec.svg`
+- **Location:** `/public/icons/knec.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://knec.ac.ke/
 
 ### TSC (Teachers Service Commission)
-- **Location:** `/public/icons/tsc.svg`
+- **Location:** `/public/icons/tsc.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://tsc.go.ke/
 
 ### NHIF/SHIF (National Hospital Insurance Fund)
-- **Location:** `/public/icons/nhif.svg`
+- **Location:** `/public/icons/nhif.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://nhif.or.ke/
 
 ### NSSF (National Social Security Fund)
-- **Location:** `/public/icons/nssf.svg`
+- **Location:** `/public/icons/nssf.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://nssf.or.ke/
 
 ### KPLC (Kenya Power)
-- **Location:** `/public/icons/kplc.svg`
+- **Location:** `/public/icons/kplc.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://kplc.co.ke/
 
 ### NEMA (National Environment Management Authority)
-- **Location:** `/public/icons/nema.svg`
+- **Location:** `/public/icons/nema.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://nema.go.ke/
 
 ### KIPI (Kenya Industrial Property Institute)
-- **Location:** `/public/icons/kipi.svg`
+- **Location:** `/public/icons/kipi.png`
 - **Recommended Size:** 64x64px
 - **Source:** https://kipi.or.ke/
 
@@ -139,17 +139,17 @@ The following official Kenyan government portal logos/icons are recommended for 
 ## Trust Badges
 
 ### Payment Security
-- **Location:** `/public/badges/mpesa-verified.svg`
+- **Location:** `/public/badges/mpesa-verified.png`
 - **Recommended Size:** 120x60px
 - **Description:** M-Pesa verified/integration partner badge
 
 ### SSL Certificate
-- **Location:** `/public/badges/ssl-secure.svg`
+- **Location:** `/public/badges/ssl-secure.png`
 - **Recommended Size:** 80x40px
 - **Description:** SSL secure badge for footer
 
 ### Data Protection
-- **Location:** `/public/badges/data-protection.svg`
+- **Location:** `/public/badges/data-protection.png`
 - **Recommended Size:** 80x40px
 - **Description:** Data protection compliant badge
 
@@ -166,23 +166,23 @@ The following official Kenyan government portal logos/icons are recommended for 
 
 ```
 public/
-├── favicon.svg
-├── logo.svg
+├── favicon.ico
+├── logo.png
 ├── icons/
-│   ├── kra.svg
-│   ├── ecitizen.svg
-│   ├── ntsa.svg
-│   ├── ardhisasa.svg
-│   ├── brs.svg
-│   ├── helb.svg
-│   ├── kuccps.svg
-│   ├── knec.svg
-│   ├── tsc.svg
-│   ├── nhif.svg
-│   ├── nssf.svg
-│   ├── kplc.svg
-│   ├── nema.svg
-│   └── kipi.svg
+│   ├── kra.png
+│   ├── ecitizen.png
+│   ├── ntsa.png
+│   ├── ardhisasa.png
+│   ├── brs.png
+│   ├── helb.png
+│   ├── kuccps.png
+│   ├── knec.png
+│   ├── tsc.png
+│   ├── nhif.png
+│   ├── nssf.png
+│   ├── kplc.png
+│   ├── nema.png
+│   └── kipi.png
 ├── mockups/
 │   ├── whiz-pos-mockup.png
 │   ├── ecommerce-mockup.png
@@ -199,9 +199,9 @@ public/
 │   ├── education-financial-portals.jpg
 │   └── utility-everyday-services.jpg
 └── badges/
-    ├── mpesa-verified.svg
-    ├── ssl-secure.svg
-    └── data-protection.svg
+    ├── mpesa-verified.png
+    ├── ssl-secure.png
+    └── data-protection.png
 ```
 
 ---
