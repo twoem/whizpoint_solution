@@ -1,7 +1,32 @@
 import { createClient } from '@supabase/supabase-js';
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config/constants';
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Get configuration from environment
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+// Validate configuration
+if (!supabaseUrl || !supabaseAnonKey) {
+  console.error('Supabase configuration missing. Check VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY');
+}
+
+// Create and export the Supabase client
+export const supabase = createClient(supabaseUrl || '', supabaseAnonKey || '', {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+  }
+});
+
+// Debug: Log when we make requests in development
+if (import.meta.env.DEV) {
+  supabase.from('services').select('id, name').limit(1).then(({ data, error }) => {
+    if (error) {
+      console.error('Supabase connection test failed:', error);
+    } else {
+      console.log('Supabase connection test successful:', data);
+    }
+  });
+}
 
 export async function getCategories() {
   const { data, error } = await supabase
@@ -9,35 +34,76 @@ export async function getCategories() {
     .select('*')
     .order('sort_order');
 
-  if (error) throw error;
+  if (error) {
+    console.error('Error fetching categories:', error);
+    throw error;
+  }
   return data;
 }
 
 export async function getServices(categorySlug?: string) {
-  let query = supabase
+  const { data, error } = await supabase
     .from('services')
-    .select('*, category:categories(*)')
+    .select(`
+      id,
+      category_id,
+      name,
+      slug,
+      description,
+      price,
+      requirements,
+      is_active,
+      created_at,
+      category:categories(id, name, slug, description, icon, sort_order)
+    `)
     .eq('is_active', true)
     .order('name');
 
-  if (categorySlug) {
-    query = query.eq('category_slug', categorySlug);
+  if (error) {
+    console.error('Error fetching services:', error);
+    throw error;
   }
 
-  const { data, error } = await query;
-  if (error) throw error;
+  // Filter by category slug if provided (client-side filter since foreign table)
+  if (categorySlug && data) {
+    return data.filter(s => s.category?.slug === categorySlug);
+  }
+
   return data;
 }
 
 export async function getServiceBySlug(slug: string) {
+  console.log('Fetching service with slug:', slug);
+
   const { data, error } = await supabase
     .from('services')
-    .select('*, category:categories(*)')
+    .select(`
+      id,
+      category_id,
+      name,
+      slug,
+      description,
+      price,
+      requirements,
+      is_active,
+      created_at,
+      category:categories(id, name, slug, description, icon, sort_order)
+    `)
     .eq('slug', slug)
     .eq('is_active', true)
-    .single();
+    .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    console.error('Error fetching service by slug:', error);
+    throw error;
+  }
+
+  if (!data) {
+    console.log('No service found for slug:', slug);
+    return null;
+  }
+
+  console.log('Service found:', data.name);
   return data;
 }
 
@@ -46,22 +112,39 @@ export async function getSEOMetadata(serviceId: string) {
     .from('seo_metadata')
     .select('*')
     .eq('service_id', serviceId)
-    .single();
+    .maybeSingle();
 
-  if (error && error.code !== 'PGRST116') throw error;
+  if (error && error.code !== 'PGRST116') {
+    console.error('Error fetching SEO metadata:', error);
+    throw error;
+  }
   return data;
 }
 
 export async function searchServices(query: string) {
   const { data, error } = await supabase
     .from('services')
-    .select('*, category:categories(*)')
+    .select(`
+      id,
+      category_id,
+      name,
+      slug,
+      description,
+      price,
+      requirements,
+      is_active,
+      created_at,
+      category:categories(id, name, slug, description, icon, sort_order)
+    `)
     .eq('is_active', true)
     .or(`name.ilike.%${query}%,description.ilike.%${query}%`)
     .order('name')
     .limit(20);
 
-  if (error) throw error;
+  if (error) {
+    console.error('Error searching services:', error);
+    throw error;
+  }
   return data;
 }
 
@@ -76,21 +159,51 @@ export async function createChatSession(userId: string, serviceId: string) {
       order_tracking_id: trackingId,
       status: 'chatting',
     })
-    .select('*, service:services(*), user:users(*)')
-    .single();
+    .select(`
+      id,
+      user_id,
+      service_id,
+      status,
+      payment_status,
+      mpesa_reference,
+      order_tracking_id,
+      created_at,
+      updated_at,
+      service:services(id, name, slug, price),
+      user:users(id, phone_number, is_verified)
+    `)
+    .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    console.error('Error creating chat session:', error);
+    throw error;
+  }
   return data;
 }
 
 export async function getChatSession(sessionId: string) {
   const { data, error } = await supabase
     .from('chat_sessions')
-    .select('*, service:services(*), user:users(*)')
+    .select(`
+      id,
+      user_id,
+      service_id,
+      status,
+      payment_status,
+      mpesa_reference,
+      order_tracking_id,
+      created_at,
+      updated_at,
+      service:services(id, name, slug, price),
+      user:users(id, phone_number, is_verified)
+    `)
     .eq('id', sessionId)
-    .single();
+    .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    console.error('Error fetching chat session:', error);
+    throw error;
+  }
   return data;
 }
 
@@ -101,7 +214,10 @@ export async function getChatMessages(sessionId: string) {
     .eq('session_id', sessionId)
     .order('created_at', { ascending: true });
 
-  if (error) throw error;
+  if (error) {
+    console.error('Error fetching chat messages:', error);
+    throw error;
+  }
   return data;
 }
 
@@ -120,9 +236,12 @@ export async function addChatMessage(
       metadata,
     })
     .select()
-    .single();
+    .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    console.error('Error adding chat message:', error);
+    throw error;
+  }
   return data;
 }
 
@@ -131,15 +250,16 @@ export async function createUser(phoneNumber: string) {
     .from('users')
     .insert({ phone_number: phoneNumber })
     .select()
-    .single();
+    .maybeSingle();
 
   if (error) {
+    // Check if it's a duplicate key error
     if (error.code === '23505') {
       const { data: existing, error: fetchError } = await supabase
         .from('users')
         .select()
         .eq('phone_number', phoneNumber)
-        .single();
+        .maybeSingle();
       if (fetchError) throw fetchError;
       return existing;
     }
@@ -160,9 +280,12 @@ export async function createOTPCode(userId: string, code: string) {
       expires_at: expiresAt,
     })
     .select()
-    .single();
+    .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    console.error('Error creating OTP:', error);
+    throw error;
+  }
   return data;
 }
 
@@ -174,12 +297,61 @@ export async function verifyOTP(userId: string, code: string) {
     .eq('code', code)
     .eq('used', false)
     .gt('expires_at', new Date().toISOString())
-    .single();
+    .maybeSingle();
 
   if (error) return null;
+  if (!data) return null;
 
+  // Mark OTP as used
   await supabase.from('otp_codes').update({ used: true }).eq('id', data.id);
+
+  // Mark user as verified
   await supabase.from('users').update({ is_verified: true }).eq('id', userId);
 
+  return data;
+}
+
+// Admin functions
+export async function getAllServices() {
+  const { data, error } = await supabase
+    .from('services')
+    .select(`
+      id,
+      category_id,
+      name,
+      slug,
+      description,
+      price,
+      requirements,
+      is_active,
+      created_at,
+      category:categories(id, name, slug)
+    `)
+    .order('name');
+
+  if (error) throw error;
+  return data;
+}
+
+export async function upsertSEOMetadata(serviceId: string, metadata: {
+  meta_title: string;
+  meta_description: string;
+  h1_override: string;
+  keywords: string[];
+}) {
+  const { data, error } = await supabase
+    .from('seo_metadata')
+    .upsert({
+      service_id: serviceId,
+      ...metadata,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'service_id' })
+    .select()
+    .maybeSingle();
+
+  if (error) {
+    console.error('Error upserting SEO metadata:', error);
+    throw error;
+  }
   return data;
 }

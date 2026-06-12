@@ -71,27 +71,41 @@ export default function ServicePage() {
       if (!slug) return;
       try {
         setLoading(true);
+        setError(null);
+
         const data = await getServiceBySlug(slug);
+
+        if (!data) {
+          setError('Service not found');
+          return;
+        }
+
         setService(data);
 
         // Load related services from same category
-        const allServices = await getServices();
-        setRelatedServices(
-          allServices?.filter((s) => s.category_id === data.category_id && s.id !== data.id).slice(0, 4) || []
-        );
-
         try {
-          const seoData = await getSEOMetadata(data.id);
-          setSeo(seoData);
-        } catch {
-          // No SEO metadata
+          const allServices = await getServices();
+          setRelatedServices(
+            allServices?.filter((s) => s.category_id === data.category_id && s.id !== data.id).slice(0, 4) || []
+          );
+        } catch (e) {
+          console.error('Failed to load related services:', e);
+        }
+
+        // Load SEO metadata
+        let seoData: SEOMetadata | null = null;
+        try {
+          seoData = await getSEOMetadata(data.id);
+          if (seoData) setSeo(seoData);
+        } catch (e) {
+          console.log('No SEO metadata for this service');
         }
 
         // Dynamically update OG metadata
         updateOGMetadata(data, seoData);
       } catch (err) {
-        setError('Service not found');
         console.error('Failed to load service:', err);
+        setError('Service not found. The service may have been removed.');
       } finally {
         setLoading(false);
       }
