@@ -23,6 +23,7 @@ export const CONFIG = {
   MPESA_PASSKEY: import.meta.env.VITE_MPESA_PASSKEY || "",
   MPESA_SHORTCODE: import.meta.env.VITE_MPESA_SHORTCODE || "",
   MPESA_CALLBACK_URL: import.meta.env.VITE_MPESA_CALLBACK_URL || "",
+  MPESA_CONFIRMATION_URL: import.meta.env.VITE_MPESA_CONFIRMATION_URL || "",
 
   // OpenAI Configuration
   OPENAI_API_KEY: import.meta.env.VITE_OPENAI_API_KEY || "",

@@ -167,7 +167,7 @@ export default function ChatWidget() {
   };
 
   const handlePayment = async () => {
-    addMessage('system', 'Processing M-Pesa payment... Please check your phone for the STK push.');
+    addMessage('system', 'Processing M-Pesa payment... Please check your phone for the Till Number (Buy Goods Online) prompt.');
     setState('processing');
     setTimeout(async () => {
       const orderId = `WZP-${Date.now().toString(36).toUpperCase()}`;

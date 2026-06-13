@@ -366,7 +366,7 @@ export default function ServicePage() {
                 <div className="grid sm:grid-cols-3 gap-4">
                   {[
                     { step: 1, title: 'Place Order', desc: 'Click "Get This Service" and provide required details' },
-                    { step: 2, title: 'Make Payment', desc: 'Secure M-Pesa STK push payment' },
+                    { step: 2, title: 'Make Payment', desc: 'Secure M-Pesa Buy Goods Online payment' },
                     { step: 3, title: 'Receive Document', desc: 'Digital delivery via WhatsApp/Email within 24hrs' },
                   ].map((item) => (
                     <div key={item.step} className="relative">
