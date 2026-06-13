@@ -1,3 +1,4 @@
+import WhatsAppConfig from "./WhatsAppConfig";
 import { useState, useEffect } from 'react';
 import { Navigate, Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -165,6 +166,7 @@ export default function AdminDashboard() {
             <Route path="chats" element={<ChatMonitor />} />
             <Route path="seo" element={<SEOManager />} />
             <Route path="mpesa" element={<MpesaLedger />} />
+            <Route path="whatsapp" element={<WhatsAppConfig />} />
           </Routes>
         </main>
       </div>

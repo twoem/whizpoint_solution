@@ -20,6 +20,7 @@ import {
   createChatSession,
   addChatMessage,
 } from '../lib/supabase';
+import { sendWhatsAppOTP, sendWhatsAppMessage } from '../lib/whatsapp';
 
 interface ChatMessage {
   id: string;
@@ -90,8 +91,9 @@ export default function ChatWidget() {
       const otp = Math.floor(1000 + Math.random() * 9000).toString();
       await createOTPCode(user.id, otp);
 
-      // In production, this would send via WhatsApp
-      console.log('OTP Code:', otp);
+      // Send OTP via WhatsApp integration
+      await sendWhatsAppOTP(phoneNumber, otp);
+      console.log('OTP Code sent via WhatsApp:', otp); // Keep for dev debugging
 
       setState('otp_input');
       addMessage(
@@ -165,13 +167,19 @@ export default function ChatWidget() {
   };
 
   const handlePayment = async () => {
-    addMessage('system', 'Processing M-Pesa payment... Please check your phone for the STK push.');
+    addMessage('system', 'Processing M-Pesa payment... Please check your phone for the Till Number (Buy Goods Online) prompt.');
     setState('processing');
-    setTimeout(() => {
-      addMessage(
-        'assistant',
-        `Payment received successfully! Your order has been confirmed.\n\nOrder ID: WZP-${Date.now().toString(36).toUpperCase()}\n\nOur team will process your request and deliver within 24 hours. You'll receive updates via WhatsApp.`
-      );
+    setTimeout(async () => {
+      const orderId = `WZP-${Date.now().toString(36).toUpperCase()}`;
+      const successMessage = `Payment received successfully! Your order has been confirmed.\n\nOrder ID: ${orderId}\n\nOur team will process your request and deliver within 24 hours. You'll receive updates via WhatsApp.`;
+
+      addMessage('assistant', successMessage);
+
+      // Also send the confirmation via WhatsApp
+      if (phoneNumber) {
+        await sendWhatsAppMessage(phoneNumber, successMessage).catch(console.error);
+      }
+
       setState('chatting');
     }, 3000);
   };

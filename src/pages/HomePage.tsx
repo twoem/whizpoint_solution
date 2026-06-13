@@ -261,7 +261,7 @@ export default function HomePage() {
                   <CreditCard className="w-6 h-6 text-yellow-400" />
                 </div>
                 <h4 className="font-display font-semibold text-white mb-1">M-Pesa Ready</h4>
-                <p className="text-sm text-slate-400">Instant STK push payment</p>
+                <p className="text-sm text-slate-400">Instant Buy Goods Online payment</p>
               </div>
 
               <div className="col-span-2 bg-gradient-to-r from-accent-500/20 to-accent-600/20 backdrop-blur-xl rounded-2xl p-5 border border-accent-500/20">
